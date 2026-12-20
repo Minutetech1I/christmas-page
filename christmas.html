@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merry Christmas!</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #06152e, #123d32);
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+.card {
+    text-align: center;
+    padding: 45px 30px;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 25px;
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(8px);
+    box-shadow: 0 0 40px rgba(255,255,255,0.1);
+    z-index: 2;
+    max-width: 550px;
+    margin: 20px;
+}
+
+h1 {
+    font-size: 45px;
+    margin-bottom: 20px;
+    color: #ffdf80;
+}
+
+.tree {
+    font-size: 100px;
+    margin: 20px;
+    animation: glow 2s infinite alternate;
+}
+
+p {
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.snow {
+    position: fixed;
+    top: -10px;
+    color: white;
+    pointer-events: none;
+    z-index: 3;
+    animation: fall linear infinite;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+    }
+}
+
+@keyframes glow {
+    from { filter: drop-shadow(0 0 5px gold); }
+    to { filter: drop-shadow(0 0 25px gold); }
+}
+
+button {
+    margin-top: 25px;
+    padding: 12px 25px;
+    background: #c62828;
+    border: none;
+    border-radius: 25px;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #e53935;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>Merry Christmas!</h1>
+    <div class="tree">🎄</div>
+    <p>Wishing you joy, peace, and happiness!</p>
+    <p>May your Christmas be full of wonderful memories. ❄️</p>
+    <button onclick="alert('Merry Christmas! 🎅🎁')">
+        Christmas Surprise 🎁
+    </button>
+</div>
+
+<script>
+for (let i = 0; i < 100; i++) {
+    const snow = document.createElement("div");
+    snow.className = "snow";
+    snow.innerHTML = "❄";
+
+    snow.style.left = Math.random() * 100 + "vw";
+    snow.style.fontSize = (Math.random() * 15 + 8) + "px";
+    snow.style.animationDuration = (Math.random() * 5 + 5) + "s";
+    snow.style.animationDelay = (Math.random() * 8) + "s";
+
+    document.body.appendChild(snow);
+}
+</script>
+
+</body>
+</html>
