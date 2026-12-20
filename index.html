@@ -4,119 +4,282 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Merry Christmas!</title>
-
+<title>Christmas Snow Gift</title>
 <style>
-* {
-    margin: 0;
-    padding: 0;
-    box-sizing: border-box;
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;color:white;
+  background:linear-gradient(#071b3b,#123e65,#28769a);
+  min-height:100vh;text-align:center;overflow-x:hidden
 }
-
-body {
-    font-family: Arial, sans-serif;
-    min-height: 100vh;
-    background: linear-gradient(180deg, #06152e, #123d32);
-    color: white;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    overflow: hidden;
+header{
+  position:sticky;top:0;z-index:5;background:#071b3b;
+  padding:14px;display:flex;justify-content:center
 }
-
-.card {
-    text-align: center;
-    padding: 45px 30px;
-    border: 1px solid rgba(255,255,255,0.3);
-    border-radius: 25px;
-    background: rgba(255,255,255,0.1);
-    backdrop-filter: blur(8px);
-    box-shadow: 0 0 40px rgba(255,255,255,0.1);
-    z-index: 2;
-    max-width: 550px;
-    margin: 20px;
+#snowTotal{
+  border:1px solid #bdeaff;background:#123e65;color:white;
+  padding:10px 20px;border-radius:25px;font-size:18px;
+  cursor:pointer
 }
-
-h1 {
-    font-size: 45px;
-    margin-bottom: 20px;
-    color: #ffdf80;
+main{padding:35px 15px;max-width:750px;margin:auto}
+h1{font-size:clamp(30px,7vw,48px)}
+button{
+  border:0;border-radius:12px;padding:13px 22px;
+  margin:8px;background:#e6f7ff;color:#123e65;
+  font-size:16px;font-weight:bold;cursor:pointer
 }
-
-.tree {
-    font-size: 100px;
-    margin: 20px;
-    animation: glow 2s infinite alternate;
+button:hover{background:white;transform:scale(1.03)}
+.panel{
+  background:#ffffff18;border:1px solid #ffffff50;
+  border-radius:18px;padding:22px;margin:20px auto;
+  max-width:550px;backdrop-filter:blur(5px)
 }
-
-p {
-    font-size: 18px;
-    line-height: 1.6;
+#game{
+  height:330px;position:relative;overflow:hidden;
+  border:2px solid #bdeaff;border-radius:16px;
+  background:linear-gradient(#102f55,#286c91);
+  margin-top:20px;touch-action:none
 }
-
-.snow {
-    position: fixed;
-    top: -10px;
-    color: white;
-    pointer-events: none;
-    z-index: 3;
-    animation: fall linear infinite;
+.flake{position:absolute;top:-30px;font-size:25px;pointer-events:none}
+#basket{
+  position:absolute;bottom:12px;left:50%;
+  transform:translateX(-50%);font-size:42px;
+  user-select:none
 }
-
-@keyframes fall {
-    to {
-        transform: translateY(110vh) rotate(360deg);
-    }
+.hidden{display:none!important}
+.shopItem{
+  background:#ffffff18;border-radius:12px;padding:15px;
+  margin:12px 0
 }
-
-@keyframes glow {
-    from { filter: drop-shadow(0 0 5px gold); }
-    to { filter: drop-shadow(0 0 25px gold); }
+#giftView{padding-top:20px}
+#giftMessage{
+  font-size:clamp(22px,5vw,34px);line-height:1.4;
+  padding:20px
 }
-
-button {
-    margin-top: 25px;
-    padding: 12px 25px;
-    background: #c62828;
-    border: none;
-    border-radius: 25px;
-    color: white;
-    font-size: 16px;
-    cursor: pointer;
-}
-
-button:hover {
-    background: #e53935;
-}
+.tree{font-size:clamp(65px,15vw,110px);line-height:1.2}
+.santa{font-size:75px;margin-top:12px}
+#snowfall{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2}
+.decorSnow{position:absolute;top:-30px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+.small{font-size:14px;opacity:.85}
 </style>
 </head>
-
 <body>
 
-<div class="card">
-    <h1>Merry Christmas!</h1>
-    <div class="tree">🎄</div>
-    <p>Wishing you joy, peace, and happiness!</p>
-    <p>May your Christmas be full of wonderful memories. ❄️</p>
-    <button onclick="alert('Merry Christmas! 🎅🎁')">
-        Christmas Surprise 🎁
-    </button>
-</div>
+<div id="snowfall"></div>
+
+<header>
+  <button id="snowTotal" onclick="openShop()">❄️ Snow: <span id="snowCount">0</span> — Shop</button>
+</header>
+
+<main>
+  <section id="home">
+    <h1>🎄 Christmas Snow Gift 🎄</h1>
+    <div class="panel">
+      <h2>Catch the snow!</h2>
+      <p>Catch falling snowflakes and collect snow.</p>
+      <p>Move your basket left and right with your mouse or finger.</p>
+      <p>Use your arrow keys on a computer.</p>
+      <button onclick="startGame()">▶ Start Game</button>
+    </div>
+  </section>
+
+  <section id="gameSection" class="hidden">
+    <h1>❄️ Catch the Snow! ❄️</h1>
+    <p>Move your basket to catch the falling snowflakes.</p>
+    <div id="game">
+      <div id="basket">🧺</div>
+    </div>
+    <p>Snow collected this round: <strong id="roundCount">0</strong></p>
+    <button onclick="stopGame()">Finish Game</button>
+  </section>
+
+  <section id="shopSection" class="hidden">
+    <h1>🎁 Christmas Message Shop</h1>
+    <p>Exchange your collected snow for a message gift.</p>
+    <div id="shopItems"></div>
+    <button onclick="showHome()">← Back</button>
+  </section>
+
+  <section id="giftView" class="hidden">
+    <h1>🎄 A Christmas Gift For You! 🎄</h1>
+    <div class="panel">
+      <div id="giftMessage"></div>
+      <div class="tree">🎄</div>
+      <div class="santa">🎅</div>
+      <p>Merry Christmas & Happy New Year! ✨</p>
+    </div>
+    <button onclick="shareCurrentGift()">Share this gift</button>
+  </section>
+</main>
 
 <script>
-for (let i = 0; i < 100; i++) {
-    const snow = document.createElement("div");
-    snow.className = "snow";
-    snow.innerHTML = "❄";
+let snow = Number(localStorage.getItem("christmasSnow") || 0);
+let round = 0;
+let playing = false;
+let spawnTimer = null;
+let basketX = 50;
+let flakes = [];
 
-    snow.style.left = Math.random() * 100 + "vw";
-    snow.style.fontSize = (Math.random() * 15 + 8) + "px";
-    snow.style.animationDuration = (Math.random() * 5 + 5) + "s";
-    snow.style.animationDelay = (Math.random() * 8) + "s";
+const game = document.getElementById("game");
+const basket = document.getElementById("basket");
 
-    document.body.appendChild(snow);
+const gifts = [
+  {cost:10, name:"Warm Christmas Wishes", message:"Wishing you a Christmas filled with happiness, peace, and beautiful memories! 🎄❤️"},
+  {cost:20, name:"A Special New Year Wish", message:"May your New Year bring you success, good health, happiness, and everything you hope for! ✨🎆"},
+  {cost:30, name:"A Message From the Heart", message:"You make life brighter. I hope your Christmas is magical and your New Year is full of amazing moments! ❤️🎅"}
+];
+
+function updateSnow(){
+  document.getElementById("snowCount").textContent = snow;
+  localStorage.setItem("christmasSnow", snow);
 }
-</script>
+updateSnow();
 
+function show(section){
+  ["home","gameSection","shopSection","giftView"].forEach(id=>{
+    document.getElementById(id).classList.add("hidden");
+  });
+  document.getElementById(section).classList.remove("hidden");
+}
+function showHome(){show("home")}
+
+function startGame(){
+  stopGame(false);
+  round=0;
+  document.getElementById("roundCount").textContent=round;
+  show("gameSection");
+  playing=true;
+  basketX=50;
+  moveBasket();
+  spawnTimer=setInterval(createFlake,650);
+}
+function stopGame(goHome=true){
+  playing=false;
+  clearInterval(spawnTimer);
+  flakes.forEach(f=>f.remove());
+  flakes=[];
+  if(goHome) showHome();
+}
+function moveBasket(){
+  basket.style.left=basketX+"%";
+}
+game.addEventListener("pointermove",e=>{
+  if(!playing)return;
+  const r=game.getBoundingClientRect();
+  basketX=Math.max(7,Math.min(93,((e.clientX-r.left)/r.width)*100));
+  moveBasket();
+});
+document.addEventListener("keydown",e=>{
+  if(!playing)return;
+  if(e.key==="ArrowLeft")basketX=Math.max(7,basketX-5);
+  if(e.key==="ArrowRight")basketX=Math.min(93,basketX+5);
+  moveBasket();
+});
+
+function createFlake(){
+  if(!playing)return;
+  const f=document.createElement("div");
+  f.className="flake";
+  f.textContent="❄";
+  f.style.left=(Math.random()*94)+"%";
+  f.style.animation="none";
+  game.appendChild(f);
+  const start=Date.now();
+  const duration=2600+Math.random()*1600;
+  const x=parseFloat(f.style.left);
+  const timer=setInterval(()=>{
+    if(!playing){clearInterval(timer);f.remove();return;}
+    const progress=(Date.now()-start)/duration;
+    f.style.top=(progress*290)+"px";
+    const bx=basket.offsetLeft;
+    const fx=f.offsetLeft;
+    if(progress>.78 && progress<.98 && Math.abs(fx-bx)<48){
+      round++;
+      snow++;
+      updateSnow();
+      document.getElementById("roundCount").textContent=round;
+      clearInterval(timer);f.remove();
+    }
+    if(progress>=1){clearInterval(timer);f.remove();}
+  },35);
+  flakes.push(f);
+}
+
+function openShop(){
+  stopGame(false);
+  renderShop();
+  show("shopSection");
+}
+function renderShop(){
+  const area=document.getElementById("shopItems");
+  area.innerHTML="";
+  gifts.forEach((gift,i)=>{
+    const item=document.createElement("div");
+    item.className="shopItem";
+    const title=document.createElement("h3");
+    title.textContent=gift.name;
+    const price=document.createElement("p");
+    price.textContent="❄️ Cost: "+gift.cost+" snow";
+    const buy=document.createElement("button");
+    buy.textContent="Get this message";
+    buy.disabled=snow<gift.cost;
+    buy.style.opacity=buy.disabled?".45":"1";
+    buy.onclick=()=>buyGift(i);
+    item.append(title,price,buy);
+    area.appendChild(item);
+  });
+}
+function buyGift(i){
+  const gift=gifts[i];
+  if(snow<gift.cost)return;
+  snow-=gift.cost;
+  updateSnow();
+  const link=new URL(window.location.href);
+  link.search="";
+  link.searchParams.set("gift",gift.message);
+  showGift(gift.message);
+  const shareButton=document.createElement("button");
+  shareButton.textContent="Copy Gift Link";
+  shareButton.onclick=()=>copyText(link.toString());
+  document.getElementById("giftView").appendChild(shareButton);
+}
+function showGift(message){
+  show("giftView");
+  document.getElementById("giftMessage").textContent=message;
+}
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>{
+    alert("Gift link copied! Send it to someone. 🎁");
+  }).catch(()=>{
+    prompt("Copy your gift link:",text);
+  });
+}
+function shareCurrentGift(){
+  const url=window.location.href;
+  copyText(url);
+}
+
+// If someone opens a gift link, show the message and decorations.
+const params=new URLSearchParams(window.location.search);
+const sharedMessage=params.get("gift");
+if(sharedMessage){
+  showGift(sharedMessage);
+}
+
+// Decorative snowfall
+function decorativeSnow(){
+  const f=document.createElement("div");
+  f.className="decorSnow";
+  f.textContent="❄";
+  f.style.left=Math.random()*100+"vw";
+  f.style.opacity=.35+Math.random()*.6;
+  f.style.fontSize=(10+Math.random()*18)+"px";
+  f.style.animationDuration=(5+Math.random()*7)+"s";
+  document.getElementById("snowfall").appendChild(f);
+  setTimeout(()=>f.remove(),13000);
+}
+setInterval(decorativeSnow,350);
+</script>
 </body>
 </html>
