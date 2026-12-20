@@ -1,132 +1,396 @@
 
-// -------- CHRISTMAS & NEW YEAR MUSIC --------
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Christmas Wonderland 🎄</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;color:white;
+ background:linear-gradient(#071b39,#123d61,#246b80);
+ min-height:100vh;text-align:center;overflow-x:hidden
+}
+header{padding:20px}
+h1{font-size:clamp(30px,6vw,55px);margin:12px 0;text-shadow:0 0 20px #9ceaff}
+button{
+ border:0;border-radius:12px;padding:13px 22px;
+ font-size:16px;font-weight:bold;cursor:pointer;
+ background:#e63946;color:white;margin:7px;
+ box-shadow:0 4px 12px #0005
+}
+button:hover{transform:scale(1.04)}
+.secondary{background:#168aad}
+.gold{background:#e6a817;color:#17202a}
+.panel{
+ background:#ffffff15;border:1px solid #ffffff35;
+ border-radius:20px;padding:22px;margin:20px auto;
+ max-width:750px;backdrop-filter:blur(8px)
+}
+.hidden{display:none}
+#snowGame{
+ position:relative;height:390px;max-width:750px;
+ margin:15px auto;background:linear-gradient(#102b50,#235b75);
+ border:3px solid #bdeaff;border-radius:18px;overflow:hidden
+}
+.snowflake{
+ position:absolute;font-size:27px;cursor:pointer;
+ user-select:none;animation:fall linear forwards
+}
+@keyframes fall{from{transform:translateY(-40px)}to{transform:translateY(430px)}}
+#score{font-size:25px;font-weight:bold;color:#ffe58a}
+#tree{font-size:100px;margin:5px}
+#santa{font-size:65px;animation:float 2s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(-12px)}}
+#skySnow{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.skyflake{position:absolute;top:-20px;animation:skyfall linear infinite}
+.shopItem{
+ background:#ffffff15;padding:15px;border-radius:14px;
+ margin:10px;display:inline-block;min-width:190px
+}
+input,textarea{
+ width:90%;max-width:500px;padding:12px;margin:8px;
+ border-radius:9px;border:0;font-size:16px
+}
+textarea{height:90px}
+#giftView{font-size:20px;line-height:1.6}
+footer{padding:25px;color:#cceaff}
+</style>
+</head>
+<body>
+
+<div id="skySnow"></div>
+
+<header>
+ <h1>🎄 Christmas Wonderland 🎄</h1>
+ <p>Catch the snow, collect gifts, and spread Christmas happiness!</p>
+ <button class="secondary" id="musicBtn" onclick="toggleMusic()">🎵 Music OFF</button>
+</header>
+
+<section id="home" class="panel">
+ <div id="tree">🎄</div>
+ <div id="santa">🎅</div>
+ <h2>Welcome to Christmas Wonderland!</h2>
+ <p>Collect snowflakes and exchange them for special Christmas messages.</p>
+ <button onclick="startGame()">❄️ Start Game</button>
+ <button class="secondary" onclick="openShop()">🎁 Christmas Shop</button>
+</section>
+
+<section id="gameSection" class="panel hidden">
+ <h2>❄️ Catch the Snow!</h2>
+ <p>Click the falling snowflakes to collect snow.</p>
+ <div id="score">Your Snow: 0 ❄️</div>
+ <div id="snowGame"></div>
+ <p id="gameMessage">Ready? Catch as much snow as you can!</p>
+ <button onclick="startGame()">▶ Play Again</button>
+ <button class="secondary" onclick="openShop()">🎁 Go to Shop</button>
+ <button class="secondary" onclick="goHome()">Home</button>
+</section>
+
+<section id="shopSection" class="panel hidden">
+ <h2>🎁 Christmas Gift Shop</h2>
+ <p>Exchange your collected snow for a special message.</p>
+ <div id="shopScore">Your Snow: 0 ❄️</div>
+ <div class="shopItem">
+  <h3>💌 Christmas Wishes</h3>
+  <p>Cost: 10 snow</p>
+  <button onclick="buyGift('Merry Christmas! 🎄 May your holiday be filled with happiness, peace, and wonderful memories. ❤️',10)">Buy</button>
+ </div>
+ <div class="shopItem">
+  <h3>✨ New Year Wishes</h3>
+  <p>Cost: 15 snow</p>
+  <button onclick="buyGift('Happy New Year! 🎆 Wishing you a year full of success, happiness, and new adventures! ❤️',15)">Buy</button>
+ </div>
+ <div class="shopItem">
+  <h3>❤️ Special Message</h3>
+  <p>Cost: 20 snow</p>
+  <button onclick="buyGift('You are an amazing person! ❤️ I hope your Christmas and New Year are unforgettable. 🎄✨',20)">Buy</button>
+ </div>
+ <div class="panel">
+  <h3>✍️ Create Your Own Message</h3>
+  <textarea id="customMessage" placeholder="Write your own Christmas message..."></textarea>
+  <p>Cost: 25 snow</p>
+  <button class="gold" onclick="buyCustom()">Create Gift Link</button>
+ </div>
+ <div id="giftResult"></div>
+ <button class="secondary" onclick="goHome()">Home</button>
+ <button class="secondary" onclick="showGame()">Back to Game</button>
+</section>
+
+<section id="giftSection" class="panel hidden">
+ <div id="giftView">
+  <h2>🎁 Someone sent you a Christmas gift!</h2>
+  <div id="giftMessage"></div>
+  <div id="tree">🎄</div>
+  <div id="santa">🎅</div>
+  <h2>❄️ Merry Christmas & Happy New Year! 🎆</h2>
+ </div>
+ <button onclick="goHome()">Visit Christmas Wonderland</button>
+</section>
+
+<footer>❄️ Made with Christmas spirit ❤️ 🎄</footer>
+
+<script>
+// ---------------- GAME ----------------
+
+let snow = Number(localStorage.getItem("christmasSnow") || 0);
+let gameRunning = false;
+let gameInterval;
+let gameTime = 30;
+
+function saveSnow(){
+ localStorage.setItem("christmasSnow",snow);
+ updateScore();
+}
+
+function updateScore(){
+ document.getElementById("score").textContent="Your Snow: "+snow+" ❄️";
+ document.getElementById("shopScore").textContent="Your Snow: "+snow+" ❄️";
+}
+
+function hideSections(){
+ ["home","gameSection","shopSection","giftSection"].forEach(id=>{
+  document.getElementById(id).classList.add("hidden");
+ });
+}
+
+function goHome(){
+ hideSections();
+ document.getElementById("home").classList.remove("hidden");
+}
+
+function showGame(){
+ hideSections();
+ document.getElementById("gameSection").classList.remove("hidden");
+ updateScore();
+}
+
+function openShop(){
+ hideSections();
+ document.getElementById("shopSection").classList.remove("hidden");
+ updateScore();
+}
+
+function startGame(){
+ hideSections();
+ document.getElementById("gameSection").classList.remove("hidden");
+ const area=document.getElementById("snowGame");
+ area.innerHTML="";
+ clearInterval(gameInterval);
+ gameRunning=true;
+ gameTime=30;
+ document.getElementById("gameMessage").textContent="Catch the snowflakes! 30 seconds!";
+ startMusic();
+ gameInterval=setInterval(()=>{
+  if(!gameRunning)return;
+  gameTime--;
+  document.getElementById("gameMessage").textContent="Time left: "+gameTime+" seconds";
+  if(gameTime<=0){
+   gameRunning=false;
+   clearInterval(gameInterval);
+   document.getElementById("gameMessage").textContent="🎉 Game over! You collected snow. Play again or visit the shop!";
+  }
+ },1000);
+}
+
+function createSnowflake(){
+ if(!gameRunning)return;
+ const area=document.getElementById("snowGame");
+ const flake=document.createElement("div");
+ flake.className="snowflake";
+ flake.textContent=["❄️","❅","❆"][Math.floor(Math.random()*3)];
+ flake.style.left=Math.random()*90+"%";
+ flake.style.animationDuration=(2.5+Math.random()*2)+"s";
+ flake.onclick=()=>{
+  if(!gameRunning)return;
+  snow++;
+  saveSnow();
+  flake.remove();
+ };
+ area.appendChild(flake);
+ setTimeout(()=>flake.remove(),5000);
+}
+
+setInterval(createSnowflake,450);
+
+// ---------------- SHOP ----------------
+
+function createGiftLink(message){
+ const url=new URL(window.location.href);
+ url.search="";
+ url.searchParams.set("gift",message);
+ return url.toString();
+}
+
+function buyGift(message,cost){
+ if(snow<cost){
+  alert("Not enough snow! Play the game to collect more. ❄️");
+  return;
+ }
+ snow-=cost;
+ saveSnow();
+ showGiftResult(message);
+}
+
+function buyCustom(){
+ const message=document.getElementById("customMessage").value.trim();
+ if(!message){
+  alert("Please write your message first!");
+  return;
+ }
+ if(snow<25){
+  alert("You need 25 snow to create this gift!");
+  return;
+ }
+ snow-=25;
+ saveSnow();
+ showGiftResult(message);
+ document.getElementById("customMessage").value="";
+}
+
+function showGiftResult(message){
+ const link=createGiftLink(message);
+ document.getElementById("giftResult").innerHTML=`
+  <div class="panel">
+   <h3>🎉 Your gift is ready!</h3>
+   <p>Copy this link and send it to someone special.</p>
+   <input id="giftLink" readonly>
+   <button onclick="copyGiftLink()">📋 Copy Gift Link</button>
+  </div>`;
+ document.getElementById("giftLink").value=link;
+}
+
+function copyGiftLink(){
+ const field=document.getElementById("giftLink");
+ field.select();
+ field.setSelectionRange(0,99999);
+ if(navigator.clipboard && window.isSecureContext){
+  navigator.clipboard.writeText(field.value).then(()=>alert("Gift link copied! 🎁")).catch(()=>alert("Select and copy the link manually."));
+ }else{
+  try{
+   document.execCommand("copy");
+   alert("Gift link copied! 🎁");
+  }catch(e){alert("Select and copy the link manually.");}
+ }
+}
+
+// ---------------- GIFT OPENING ----------------
+
+const params=new URLSearchParams(window.location.search);
+const receivedGift=params.get("gift");
+
+if(receivedGift){
+ hideSections();
+ document.getElementById("giftSection").classList.remove("hidden");
+ document.getElementById("giftMessage").textContent=receivedGift;
+}
+
+// ---------------- BACKGROUND SNOW ----------------
+
+const sky=document.getElementById("skySnow");
+for(let i=0;i<45;i++){
+ const f=document.createElement("div");
+ f.className="skyflake";
+ f.textContent="❄";
+ f.style.left=Math.random()*100+"%";
+ f.style.fontSize=(10+Math.random()*15)+"px";
+ f.style.animationDuration=(5+Math.random()*9)+"s";
+ f.style.animationDelay=(-Math.random()*12)+"s";
+ sky.appendChild(f);
+}
+
+// ---------------- ORIGINAL CHRISTMAS MUSIC ----------------
 
 let audioContext;
-let musicPlaying = false;
+let musicPlaying=false;
 let musicTimer;
-let musicStep = 0;
+let musicStep=0;
 let masterVolume;
 
-const tempo = 135;
-const beat = 60 / tempo;
+const tempo=112;
+const beat=60/tempo;
 
-// Original festive melody, arranged in several sections.
-// Each number is a musical note frequency.
-const christmasMelody = [
-  659.25, 659.25, 659.25, 0,
-  659.25, 659.25, 659.25, 0,
-  659.25, 783.99, 523.25, 587.33,
-  659.25, 0, 0, 0,
-
-  698.46, 698.46, 698.46, 698.46,
-  698.46, 659.25, 659.25, 659.25,
-  659.25, 587.33, 587.33, 659.25,
-  587.33, 0, 783.99, 0,
-
-  880, 880, 783.99, 698.46,
-  659.25, 659.25, 587.33, 523.25,
-  587.33, 659.25, 698.46, 783.99,
-  659.25, 0, 523.25, 0
+// Original festive melody (not a recording of an existing song)
+const melody=[
+ 523.25,659.25,783.99,659.25,587.33,698.46,880,698.46,
+ 523.25,659.25,783.99,1046.5,880,783.99,659.25,0,
+ 587.33,698.46,880,698.46,659.25,783.99,987.77,783.99,
+ 659.25,783.99,987.77,1046.5,987.77,880,783.99,0,
+ 783.99,880,987.77,783.99,659.25,698.46,783.99,659.25,
+ 523.25,587.33,659.25,783.99,880,783.99,659.25,523.25
 ];
 
-function festiveNote(freq, duration, volume = 0.12, type = "sine") {
-  if (!audioContext || !musicPlaying || freq === 0) return;
-
-  const osc = audioContext.createOscillator();
-  const gain = audioContext.createGain();
-
-  osc.type = type;
-  osc.frequency.value = freq;
-
-  gain.gain.setValueAtTime(0.0001, audioContext.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    volume,
-    audioContext.currentTime + 0.04
-  );
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    audioContext.currentTime + duration
-  );
-
-  osc.connect(gain);
-  gain.connect(masterVolume);
-
-  osc.start();
-  osc.stop(audioContext.currentTime + duration + 0.05);
+function festiveNote(freq,duration,volume=0.08,type="sine"){
+ if(!audioContext||!musicPlaying||freq===0)return;
+ const osc=audioContext.createOscillator();
+ const gain=audioContext.createGain();
+ osc.type=type;
+ osc.frequency.value=freq;
+ gain.gain.setValueAtTime(0.0001,audioContext.currentTime);
+ gain.gain.exponentialRampToValueAtTime(volume,audioContext.currentTime+0.04);
+ gain.gain.exponentialRampToValueAtTime(0.0001,audioContext.currentTime+duration);
+ osc.connect(gain);
+ gain.connect(masterVolume);
+ osc.start();
+ osc.stop(audioContext.currentTime+duration+0.05);
 }
 
-function playFestiveStep() {
-  if (!musicPlaying) return;
-
-  const note = christmasMelody[musicStep % christmasMelody.length];
-
-  if (note > 0) {
-    // Main melody
-    festiveNote(note, beat * 0.9, 0.10, "triangle");
-
-    // High Christmas bell
-    festiveNote(note * 2, beat * 0.65, 0.035, "sine");
-
-    // Soft musical harmony
-    if (musicStep % 4 === 0) {
-      festiveNote(note * 0.5, beat * 2, 0.045, "sine");
-    }
+function playFestiveStep(){
+ if(!musicPlaying)return;
+ const note=melody[musicStep%melody.length];
+ if(note>0){
+  festiveNote(note,beat*0.85,0.075,"triangle");
+  festiveNote(note*2,beat*0.55,0.025,"sine");
+  if(musicStep%4===0){
+   festiveNote(note/2,beat*2,0.035,"sine");
   }
-
-  // Gentle festive percussion
-  if (musicStep % 4 === 0) {
-    festiveNote(110, beat * 0.2, 0.035, "sine");
-  }
-
-  // Extra sparkling chimes
-  if (musicStep % 8 === 6) {
-    festiveNote(1318.51, beat, 0.035, "sine");
-  }
-
-  musicStep++;
+ }
+ if(musicStep%4===0){
+  festiveNote(130.81,beat*0.3,0.025,"sine");
+ }
+ if(musicStep%8===6){
+  festiveNote(1567.98,beat*0.7,0.025,"sine");
+ }
+ musicStep++;
 }
 
-async function startMusic() {
-  if (!audioContext) {
-    audioContext = new (
-      window.AudioContext || window.webkitAudioContext
-    )();
+async function startMusic(){
+ try{
+  if(!audioContext){
+   audioContext=new(window.AudioContext||window.webkitAudioContext)();
+   masterVolume=audioContext.createGain();
+   masterVolume.gain.value=0.7;
+   masterVolume.connect(audioContext.destination);
   }
-
   await audioContext.resume();
-
-  if (!masterVolume) {
-    masterVolume = audioContext.createGain();
-    masterVolume.gain.value = 0.7;
-    masterVolume.connect(audioContext.destination);
-  }
-
-  musicPlaying = true;
-  musicStep = 0;
-
-  document.getElementById("musicBtn").textContent = "🎵 Music ON";
-
+  if(musicPlaying)return;
+  musicPlaying=true;
+  musicStep=0;
+  document.getElementById("musicBtn").textContent="🎵 Music ON";
   clearInterval(musicTimer);
-
   playFestiveStep();
-
-  musicTimer = setInterval(
-    playFestiveStep,
-    beat * 1000
-  );
+  musicTimer=setInterval(playFestiveStep,beat*1000);
+ }catch(error){
+  alert("Your browser could not start the music. Try clicking the music button again.");
+ }
 }
 
-function stopMusic() {
-  musicPlaying = false;
-  clearInterval(musicTimer);
-
-  document.getElementById("musicBtn").textContent = "🎵 Music OFF";
+function stopMusic(){
+ musicPlaying=false;
+ clearInterval(musicTimer);
+ document.getElementById("musicBtn").textContent="🎵 Music OFF";
 }
 
-function toggleMusic() {
-  if (musicPlaying) {
-    stopMusic();
-  } else {
-    startMusic();
-  }
+function toggleMusic(){
+ if(musicPlaying){
+  stopMusic();
+ }else{
+  startMusic();
+ }
 }
+
+updateScore();
+</script>
+</body>
+</html>
